@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greenlane EV Charging Corridors - Haochen Miao</title>
+  <link href="assets/img/favicon.png" rel="icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0f0a;--panel:#14201a;--panel-lift:#1a2a22;--border:#1e2e24;
+      --text:#fff;--text-2:#a8c0a8;--text-3:#8fa08f;
+      --green:#00C853;--green-light:#5df38f;--amber:#f59e0b;--red:#dc2626;
+      --mono:'JetBrains Mono',ui-monospace,monospace;
+      --sans:'Inter',-apple-system,system-ui,sans-serif;
+    }
+    body{font-family:var(--sans);font-weight:400;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+    .mono{font-family:var(--mono)}
+    a{color:var(--green-light);text-decoration:none}a:hover{text-decoration:underline}
+
+    /* Close button */
+    .portfolio-close{position:fixed;top:18px;right:18px;z-index:9999;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:4px;background:rgba(255,255,255,0.08);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,0.15);transition:background .15s,transform .15s}
+    .portfolio-close:hover,.portfolio-close:focus-visible{background:var(--green);color:#fff;border-color:var(--green);transform:scale(1.05);outline:none;text-decoration:none}
+    .portfolio-close svg{display:block}
+    @media(max-width:600px){.portfolio-close{top:12px;right:12px;width:36px;height:36px}}
+
+    /* Page */
+    .gl-page{max-width:1200px;margin:0 auto;padding:0 16px 0}
+
+    /* Header */
+    .gl-header{padding:60px 0 32px;border-bottom:1px solid var(--border)}
+    .gl-org{font-family:var(--mono);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-3);margin-bottom:12px}
+    .gl-header h1{font-size:30px;font-weight:500;letter-spacing:-0.015em;line-height:1.25;margin-bottom:8px}
+    .gl-header .gl-sub{font-size:15px;color:var(--text-2);line-height:1.6;max-width:680px;margin-bottom:16px}
+    .gl-chips{display:flex;gap:8px;flex-wrap:wrap}
+    .gl-chip{display:inline-block;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:500;letter-spacing:0.04em}
+    .gl-chip-outline{border:1px solid var(--green);color:var(--green);background:transparent}
+    .gl-chip-fill{background:var(--green);color:#0a0f0a}
+
+    /* Map section */
+    .gl-map-section{padding:32px 0;position:relative}
+    .gl-map-wrap{position:relative;width:100%;height:540px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+    .gl-map-wrap canvas{border-radius:4px}
+    @media(max-width:999px){.gl-map-wrap{height:420px}}
+    @media(max-width:699px){.gl-map-wrap{height:360px}}
+
+    .gl-map-fallback{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);z-index:5}
+    .gl-map-fallback svg{width:80%;max-width:600px;opacity:0.3}
+    .gl-map-fallback p{font-size:13px;color:var(--text-2);text-align:center;max-width:420px;padding:0 16px}
+
+    .gl-map-controls{position:absolute;top:12px;right:12px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+    .gl-map-btn{font-family:var(--mono);font-size:11px;font-weight:500;padding:6px 12px;background:rgba(10,15,10,0.92);border:1px solid var(--border);border-radius:4px;color:var(--text-2);cursor:pointer;white-space:nowrap;transition:border-color .15s}
+    .gl-map-btn:hover{border-color:var(--green)}
+    .gl-map-btn.active{border-color:var(--green);color:var(--green)}
+    .gl-kring-note{font-family:var(--mono);font-size:10px;color:var(--text-3);padding-right:2px}
+
+    .gl-map-legend{position:absolute;bottom:12px;left:12px;z-index:10;background:rgba(10,15,10,0.92);border:1px solid var(--border);border-radius:4px;padding:10px 14px}
+    .gl-legend-label{font-size:11px;color:var(--text-3);margin-bottom:6px}
+    .gl-legend-bar{height:8px;width:180px;background:linear-gradient(to right,#1e3a5f,#3a7a9a,#f0b020,#ea580c,#dc2626);border-radius:2px;margin-bottom:4px}
+    .gl-legend-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text-3);margin-bottom:8px}
+    .gl-legend-stations{font-size:11px;color:var(--green)}
+    .gl-legend-stations::before{content:'';display:inline-block;width:8px;height:8px;background:var(--green);border-radius:4px;margin-right:6px;vertical-align:middle}
+
+    .gl-map-caption{font-size:13px;color:var(--text-2);margin-top:12px;line-height:1.6}
+
+    /* Metrics */
+    .gl-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:40px 0}
+    @media(max-width:999px){.gl-metrics{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:699px){.gl-metrics{grid-template-columns:1fr}}
+    .gl-tile{background:var(--panel);border:1px solid var(--border);border-left:2px solid var(--green);border-radius:4px;padding:24px 20px}
+    .gl-tile-label{font-size:12px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+    .gl-tile-value{font-family:var(--mono);font-size:36px;font-weight:500;line-height:1;color:var(--green-light);margin-bottom:6px}
+    .gl-tile-sub{font-size:13px;color:var(--text-3)}
+
+    /* Pipeline */
+    .gl-pipeline{padding:40px 0;border-top:1px solid var(--border)}
+    .gl-pipeline h2{font-size:20px;font-weight:500;margin-bottom:20px}
+    .gl-step{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin-bottom:8px;overflow:hidden}
+    .gl-step.open{border-color:var(--green)}
+    .gl-step-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px;background:none;border:none;color:var(--text);cursor:pointer;font-family:var(--sans);font-size:14px;text-align:left}
+    .gl-step-btn:hover{background:var(--panel-lift)}
+    .gl-step-num{font-family:var(--mono);font-size:12px;color:var(--green);flex-shrink:0;width:24px}
+    .gl-step-title{flex:1;font-weight:500}
+    .gl-step-caret{flex-shrink:0;font-size:18px;color:var(--text-3);transition:transform .2s;line-height:1}
+    .gl-step.open .gl-step-caret{transform:rotate(45deg)}
+    .gl-step-body{max-height:0;overflow:hidden;transition:max-height .3s ease-out}
+    .gl-step.open .gl-step-body{max-height:400px}
+    .gl-step-content{padding:0 18px 16px 54px;font-size:14px;color:var(--text-2);line-height:1.65}
+
+    /* Before / Scope */
+    .gl-context{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:40px 0;border-top:1px solid var(--border)}
+    @media(max-width:699px){.gl-context{grid-template-columns:1fr}}
+    .gl-context h3{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--green);margin-bottom:12px}
+    .gl-context p{font-size:14px;color:var(--text-2);line-height:1.7}
+
+    /* Weather sidecar */
+    .gl-weather{padding:40px 0;border-top:1px solid var(--border)}
+    .gl-weather-panel{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:28px 24px}
+    .gl-weather-panel h2{font-size:20px;font-weight:500;margin-bottom:8px}
+    .gl-weather-panel .gl-weather-lede{font-size:14px;color:var(--text-2);line-height:1.65;margin-bottom:20px;max-width:680px}
+    .gl-weather-metrics{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px}
+    .gl-weather-tile{border-left:2px solid var(--amber);padding-left:14px}
+    .gl-weather-tile .wval{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--amber)}
+    .gl-weather-tile .wlabel{font-size:13px;color:var(--text-2)}
+    .gl-weather-tile .wsub{font-size:11px;color:var(--text-3)}
+    .gl-weather-note{font-family:var(--mono);font-size:11px;color:var(--text-3);line-height:1.6}
+
+    /* Supporting projects */
+    .gl-projects{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:40px 0;border-top:1px solid var(--border)}
+    @media(max-width:699px){.gl-projects{grid-template-columns:1fr}}
+    .gl-proj{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:24px 20px}
+    .gl-proj h3{font-size:16px;font-weight:500;margin-bottom:10px}
+    .gl-proj p{font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:12px}
+    .gl-proj-results{list-style:none;padding:0}
+    .gl-proj-results li{font-family:var(--mono);font-size:12px;color:var(--text-2);padding:4px 0;border-top:1px solid var(--border)}
+    .gl-proj-results li::before{content:'';display:inline-block;width:4px;height:4px;background:var(--green);border-radius:2px;margin-right:8px;vertical-align:middle}
+
+    /* Stack chips */
+    .gl-stack{padding:32px 0;border-top:1px solid var(--border)}
+    .gl-stack h2{font-size:20px;font-weight:500;margin-bottom:16px}
+    .gl-stack-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .gl-stack-chip{display:inline-block;padding:6px 14px;background:var(--panel);border:1px solid var(--border);border-radius:4px;font-size:13px;color:var(--text-2)}
+
+    /* Footer */
+    .gl-footer{display:flex;justify-content:space-between;align-items:center;padding:32px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text-3)}
+    .gl-footer a{color:var(--text-2)}
+    @media(max-width:699px){.gl-footer{flex-direction:column;gap:8px;text-align:center}}
+  </style>
+</head>
+<body>
+
+<a class="portfolio-close" href="index.html#portfolio" aria-label="Close and return to portfolio" title="Back to portfolio">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+</a>
+
+<div id="portfolio-details" class="portfolio-details">
+<div class="gl-page">
+
+  <!-- Header -->
+  <header class="gl-header">
+    <div class="gl-org">Daimler Truck NA · Data Intelligence Hub</div>
+    <h1>Greenlane · siting EV charging with H3 hexagons</h1>
+    <p class="gl-sub">Haochen Miao · Data Scientist Intern · May – Aug 2025. The $660M Greenlane initiative, backed by BlackRock and NextEra, needed a data-driven way to decide where to put heavy-duty truck chargers across the North American freight network.</p>
+    <div class="gl-chips">
+      <span class="gl-chip gl-chip-outline">GREENLANE</span>
+      <span class="gl-chip gl-chip-fill">GIS · DS</span>
+    </div>
+  </header>
+
+  <!-- Hex map -->
+  <section class="gl-map-section">
+    <div class="gl-map-wrap" id="hex-map">
+      <div class="gl-map-fallback" id="hex-map-fallback">
+        <svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M930,90L886,126L871,153L827,171L812,198L797,234L797,270L753,306L738,324L724,342L724,450L738,441L709,378L680,360L635,360L606,378L591,378L532,369L487,432L487,396L487,324L399,324L355,324L310,333L281,324L236,315L192,315L177,288L148,270L118,234L89,180L89,72L103,27L192,18L296,18L384,18L487,18L517,18L606,36L680,72L694,90L709,126L753,126L797,108L871,90Z" stroke="#1e2e24" stroke-width="2" fill="none"/>
+        </svg>
+        <p>Interactive map requires network connectivity to load deck.gl + h3-js from jsdelivr.net</p>
+      </div>
+      <div class="gl-map-controls" id="map-controls" style="display:none">
+        <button class="gl-map-btn" id="kring-btn">KRING fill: OFF</button>
+        <span class="gl-kring-note" id="kring-note">-18% gap</span>
+        <button class="gl-map-btn" id="ext-btn">3D extrusion: OFF</button>
+      </div>
+      <div class="gl-map-legend" id="map-legend" style="display:none">
+        <div class="gl-legend-label">Daily truck passages</div>
+        <div class="gl-legend-bar"></div>
+        <div class="gl-legend-ends"><span>Low</span><span>High</span></div>
+        <div class="gl-legend-stations">Recommended charging site (24)</div>
+      </div>
+    </div>
+    <p class="gl-map-caption">600 H3 cells at resolution 4 across eight freight corridors. Toggle KRING fill to see neighbor-average imputation close the 18% coverage gap.</p>
+  </section>
+
+  <!-- Metrics -->
+  <section class="gl-metrics" id="gl-metrics">
+    <div class="gl-tile">
+      <div class="gl-tile-label">Infrastructure savings</div>
+      <div class="gl-tile-value">$<span data-count-to="15">0</span>M+</div>
+      <div class="gl-tile-sub">rollout phase</div>
+    </div>
+    <div class="gl-tile">
+      <div class="gl-tile-label">Forecast accuracy</div>
+      <div class="gl-tile-value"><span data-count-to="92">0</span>%</div>
+      <div class="gl-tile-sub">corridor-level · pilot-validated</div>
+    </div>
+    <div class="gl-tile">
+      <div class="gl-tile-label">Strategic corridors</div>
+      <div class="gl-tile-value"><span data-count-to="20">0</span>+</div>
+      <div class="gl-tile-sub">80% of heavy-duty EV routes</div>
+    </div>
+    <div class="gl-tile">
+      <div class="gl-tile-label">Investment influenced</div>
+      <div class="gl-tile-value">$<span data-count-to="660">0</span>M</div>
+      <div class="gl-tile-sub">BlackRock · NextEra</div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section class="gl-pipeline">
+    <h2>Analysis pipeline</h2>
+    <article class="gl-step" data-step="1">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-1-body">
+        <span class="gl-step-num mono">01</span>
+        <span class="gl-step-title">Data ingestion</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-1-body">
+        <div class="gl-step-content">15 years of truck telematics and IoT GPS (billions of records). Standardized in Snowflake with SQL (joins, aggregations, CTEs).</div>
+      </div>
+    </article>
+    <article class="gl-step" data-step="2">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-2-body">
+        <span class="gl-step-num mono">02</span>
+        <span class="gl-step-title">H3 spatial indexing</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-2-body">
+        <div class="gl-step-content">Applied Carto H3 at resolution 4. Used H3_KRING to normalize map shapes and fill spatial gaps by averaging across neighboring hexagonal cells, improving coverage by 18%.</div>
+      </div>
+    </article>
+    <article class="gl-step" data-step="3">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-3-body">
+        <span class="gl-step-num mono">03</span>
+        <span class="gl-step-title">Heatmap + corridor analysis</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-3-body">
+        <div class="gl-step-content">Built ad-hoc traffic heatmaps and corridor utilization models in ArcGIS Pro, ArcGIS Online, and Carto. Identified 20+ strategic corridors supporting 80% of heavy-duty EV truck routes.</div>
+      </div>
+    </article>
+    <article class="gl-step" data-step="4">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-4-body">
+        <span class="gl-step-num mono">04</span>
+        <span class="gl-step-title">Demand forecasting</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-4-body">
+        <div class="gl-step-content">ARIMA, Prophet, and multivariate regression projecting EV truck traffic growth over the next 10 years. Seasonal patterns, freight demand trends, charging behavior. 92% accuracy at corridor level, validated against pilot station usage.</div>
+      </div>
+    </article>
+    <article class="gl-step" data-step="5">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-5-body">
+        <span class="gl-step-num mono">05</span>
+        <span class="gl-step-title">Station placement optimization</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-5-body">
+        <div class="gl-step-content">Recommended optimal placement by analyzing distance between freight hubs, rest stops, and existing energy infrastructure. Interactive dashboards (ArcGIS + Plotly) visualizing ROI, traffic density, load balancing.</div>
+      </div>
+    </article>
+    <article class="gl-step" data-step="6">
+      <button class="gl-step-btn" aria-expanded="false" aria-controls="step-6-body">
+        <span class="gl-step-num mono">06</span>
+        <span class="gl-step-title">Cross-functional collaboration</span>
+        <span class="gl-step-caret">+</span>
+      </button>
+      <div class="gl-step-body" id="step-6-body">
+        <div class="gl-step-content">Partnered with supply chain, infrastructure, and energy teams on feasibility (land availability, grid connection, permitting). Presented board-level insights influencing multi-million-dollar allocation decisions.</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Before / Scope -->
+  <section class="gl-context">
+    <div>
+      <h3>Before</h3>
+      <p>Evaluation was fragmented across teams. Risk of overbuilding or underutilizing infrastructure meant potential multi-million-dollar inefficiencies. No comprehensive method to decide where chargers should go across North America's freight network.</p>
+    </div>
+    <div>
+      <h3>Scope</h3>
+      <p>Medium- and heavy-duty EV trucks, nationwide corridor coverage, 10-year forecast horizon, cross-functional sign-off on feasibility (land, grid, permitting).</p>
+    </div>
+  </section>
+
+  <!-- Weather sidecar -->
+  <section class="gl-weather">
+    <div class="gl-weather-panel">
+      <h2>Weather-risk workstream (ran alongside Greenlane)</h2>
+      <p class="gl-weather-lede">10TB+ of ZIP-level historical weather in Snowflake — the same H3_KRING trick normalized location coverage and fed a battery-failure risk model for truck routes.</p>
+      <div class="gl-weather-metrics">
+        <div class="gl-weather-tile">
+          <div class="wval">27%</div>
+          <div class="wlabel">Incident reduction</div>
+          <div class="wsub">weather-related equipment</div>
+        </div>
+        <div class="gl-weather-tile">
+          <div class="wval">$1.2M</div>
+          <div class="wlabel">Annual savings</div>
+          <div class="wsub">avoided breakdowns</div>
+        </div>
+        <div class="gl-weather-tile">
+          <div class="wval">+35%</div>
+          <div class="wlabel">Query speedup</div>
+          <div class="wsub">10TB+ Snowflake datasets</div>
+        </div>
+      </div>
+      <p class="gl-weather-note">Failure probability spikes at &lt; -15 C, &lt; -10 C, &lt; -5 C, &gt; 35 C, &gt; 45 C. Pipeline scalable to 50TB+ for real-time route risk analysis.</p>
+    </div>
+  </section>
+
+  <!-- Supporting projects -->
+  <section class="gl-projects">
+    <div class="gl-proj">
+      <h3>GeoJSON formatter + QA/QC framework</h3>
+      <p>Miscommunication between US and Europe teams on geofence data format (missing quotes, bad commas, incorrect nesting, mismatched lon/lat pairs). Built a Python tool (GeoPandas, JSON, Regex) processing 10,000+ geofence records in under 5 minutes. QA rules in Snowflake SQL validating GeoJSON structure.</p>
+      <ul class="gl-proj-results">
+        <li>3 hours/analyst/day saved (60+ hours/month)</li>
+        <li>100% GeoJSON format compliance</li>
+        <li>+70% geofence ingestion speed</li>
+        <li>Scalable to 1M+ records/year</li>
+      </ul>
+    </div>
+    <div class="gl-proj">
+      <h3>Snowflake migration framework (replaced Alteryx)</h3>
+      <p>Python migration framework (SQLAlchemy, Pandas, PyODBC) with Streamlit front-end for self-service migrations from DB2, SAP HANA, and Oracle into Snowflake. Parallelized loading + batch chunking.</p>
+      <ul class="gl-proj-results">
+        <li>4x faster than Alteryx (4-5 hr to 1 hr)</li>
+        <li>10+ TB migrated with zero data loss</li>
+        <li>80+ hours/month saved across the team</li>
+        <li>~$50K/year in Alteryx licensing avoided</li>
+        <li>AI-agent-generated code docs matching team standards</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Stack chips -->
+  <section class="gl-stack">
+    <h2>Stack</h2>
+    <div class="gl-stack-chips">
+      <span class="gl-stack-chip">Snowflake</span>
+      <span class="gl-stack-chip">Snowpark</span>
+      <span class="gl-stack-chip">Spark</span>
+      <span class="gl-stack-chip">Python</span>
+      <span class="gl-stack-chip">Pandas</span>
+      <span class="gl-stack-chip">NumPy</span>
+      <span class="gl-stack-chip">GeoPandas</span>
+      <span class="gl-stack-chip">SQL</span>
+      <span class="gl-stack-chip">ArcGIS Pro</span>
+      <span class="gl-stack-chip">ArcGIS Online</span>
+      <span class="gl-stack-chip">Carto</span>
+      <span class="gl-stack-chip">H3</span>
+      <span class="gl-stack-chip">H3_KRING</span>
+      <span class="gl-stack-chip">deck.gl</span>
+      <span class="gl-stack-chip">Plotly</span>
+      <span class="gl-stack-chip">Seaborn</span>
+      <span class="gl-stack-chip">Matplotlib</span>
+      <span class="gl-stack-chip">ARIMA</span>
+      <span class="gl-stack-chip">Prophet</span>
+      <span class="gl-stack-chip">Streamlit</span>
+      <span class="gl-stack-chip">SQLAlchemy</span>
+      <span class="gl-stack-chip">PyODBC</span>
+      <span class="gl-stack-chip">Mapbox</span>
+      <span class="gl-stack-chip">Kalman filtering</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="gl-footer">
+    <span>Haochen Miao · <a href="mailto:miaohaochen0423@gmail.com">miaohaochen0423@gmail.com</a></span>
+    <span>Case study · not an official Daimler publication</span>
+  </footer>
+
+</div>
+</div>
+
+<script>window.__sf=0;</script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.0.33/dist.min.js" onerror="window.__sf++"></script>
+<script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js" onerror="window.__sf++"></script>
+<script>
+(function(){
+  'use strict';
+  var REDUCED=false;
+  try{REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+  /* ---- PRNG (mulberry32) ---- */
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  /* ---- Utility ---- */
+  function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+
+  /* ---- Heat ramp ---- */
+  var RAMP=[[0,30,58,95],[0.25,58,122,154],[0.5,240,176,32],[0.75,234,88,12],[1,220,38,38]];
+  function heatColor(s){
+    s=Math.max(0,Math.min(1,s));
+    for(var i=1;i<RAMP.length;i++){
+      if(s<=RAMP[i][0]){
+        var t=(s-RAMP[i-1][0])/(RAMP[i][0]-RAMP[i-1][0]);
+        return[Math.round(RAMP[i-1][1]+t*(RAMP[i][1]-RAMP[i-1][1])),Math.round(RAMP[i-1][2]+t*(RAMP[i][2]-RAMP[i-1][2])),Math.round(RAMP[i-1][3]+t*(RAMP[i][3]-RAMP[i-1][3])),190];
+      }
+    }
+    return[220,38,38,190];
+  }
+
+  /* ---- Cities for demand bonus + segment names ---- */
+  var CITIES=[
+    [47.6,-122.3,'Seattle'],[45.5,-122.7,'Portland'],[37.8,-122.4,'San Francisco'],
+    [34,-118.2,'Los Angeles'],[33.4,-112,'Phoenix'],[36.2,-115,'Las Vegas'],
+    [40.8,-112,'Salt Lake City'],[39.7,-105,'Denver'],[35,-106.6,'Albuquerque'],
+    [35.5,-97.5,'Oklahoma City'],[32.8,-96.8,'Dallas'],[29.8,-95.4,'Houston'],
+    [30,-90,'New Orleans'],[33.7,-84.4,'Atlanta'],[25.8,-80.2,'Miami'],
+    [35.2,-80.8,'Charlotte'],[38.9,-77,'Washington DC'],[39.9,-75.2,'Philadelphia'],
+    [40.7,-74,'New York'],[42.4,-71,'Boston'],[41.9,-87.6,'Chicago'],
+    [45,-93.3,'Minneapolis'],[39,-84.5,'Cincinnati'],[43,-78.9,'Buffalo']
+  ];
+  function nearestCity(lat,lng){
+    var best=CITIES[0],bd=1e9;
+    for(var i=0;i<CITIES.length;i++){
+      var d=(lat-CITIES[i][0])*(lat-CITIES[i][0])+(lng-CITIES[i][1])*(lng-CITIES[i][1]);
+      if(d<bd){bd=d;best=CITIES[i]}
+    }
+    return best[2];
+  }
+  function cityBonus(lat,lng){
+    var md=1e9;
+    for(var i=0;i<CITIES.length;i++){
+      var d=Math.sqrt((lat-CITIES[i][0])*(lat-CITIES[i][0])+(lng-CITIES[i][1])*(lng-CITIES[i][1]));
+      if(d<md) md=d;
+    }
+    if(md<2) return 2500;
+    if(md<4) return 1500;
+    if(md<6) return 500;
+    return 0;
+  }
+
+  /* ---- US outline for PathLayer ---- */
+  var US_OUTLINE=[
+    [-67,45],[-70,43],[-71,41.5],[-74,40.5],[-75,39],[-76,37],[-76,35],
+    [-79,33],[-80,32],[-81,31],[-81,25],[-80,25.5],[-82,29],[-84,30],
+    [-87,30],[-89,29],[-90,29],[-94,29.5],[-97,26],[-97,28],[-97,32],
+    [-103,32],[-106,32],[-109,31.5],[-111,32],[-114,32.5],[-117,32.5],
+    [-118,34],[-120,35],[-122,37],[-124,40],[-124,46],[-123,48.5],
+    [-117,49],[-110,49],[-104,49],[-97,49],[-95,49],[-89,48],[-84,46],
+    [-83,45],[-82,43],[-79,43],[-76,44],[-71,45],[-67,45]
+  ];
+
+  /* ---- Generate corridor data ---- */
+  function genEW(latBase,lonS,lonE,n,rng){
+    var pts=[];
+    for(var i=0;i<n;i++){var t=i/(n-1);pts.push([latBase+(rng()-0.5)*0.8,lonS+t*(lonE-lonS)+(rng()-0.5)*0.5])}
+    return pts;
+  }
+  function genNS(latS,latE,lonBase,n,rng){
+    var pts=[];
+    for(var i=0;i<n;i++){var t=i/(n-1);pts.push([latS+t*(latE-latS)+(rng()-0.5)*0.8,lonBase+(rng()-0.5)])}
+    return pts;
+  }
+
+  function hexBoundary(hex){
+    var b=h3.cellToBoundary(hex);
+    var poly=[];
+    for(var i=0;i<b.length;i++) poly.push([b[i][1],b[i][0]]);
+    poly.push([b[0][1],b[0][0]]);
+    return poly;
+  }
+
+  function generateData(rng){
+    var corridors=[
+      {name:'I-5',pts:genNS(47,33,-122,100,rng)},
+      {name:'I-10',pts:genEW(34,-118,-80,100,rng)},
+      {name:'I-40',pts:genEW(35,-118,-78,100,rng)},
+      {name:'I-70',pts:genEW(39,-112,-76,100,rng)},
+      {name:'I-80',pts:genEW(41,-122,-74,100,rng)},
+      {name:'I-90',pts:genEW(44,-122,-71,100,rng)},
+      {name:'I-94',pts:genEW(46,-115,-83,100,rng)},
+      {name:'I-95',pts:genNS(45,26,-75,100,rng)}
+    ];
+    var cellMap={};
+    corridors.forEach(function(c){
+      c.pts.forEach(function(pt){
+        try{
+          var hex=h3.latLngToCell(pt[0],pt[1],4);
+          var center=h3.cellToLatLng(hex);
+          var bonus=cityBonus(center[0],center[1]);
+          var passages=Math.round(400+rng()*1600+bonus+rng()*500);
+          if(passages>5000) passages=5000;
+          var demand=Math.min(passages/5000,1);
+          if(!cellMap[hex]||cellMap[hex].passages<passages){
+            cellMap[hex]={
+              hex:hex,lat:center[0],lng:center[1],
+              polygon:hexBoundary(hex),
+              passages:passages,demand_score:demand,
+              corridor:c.name+' · '+nearestCity(center[0],center[1])+' segment',
+              nearest_fuel:Math.round(5+rng()*35)
+            };
+          }
+        }catch(e){}
+      });
+    });
+    return Object.values(cellMap);
+  }
+
+  function splitData(allCells,rng){
+    var kept=[],removed=[];
+    allCells.forEach(function(c){(rng()<0.18?removed:kept).push(c)});
+    var keptMap={};kept.forEach(function(c){keptMap[c.hex]=c});
+    var imputed=[];
+    removed.forEach(function(cell){
+      try{
+        var ring=h3.gridRing(cell.hex,1);
+        var nb=ring.filter(function(n){return keptMap[n]}).map(function(n){return keptMap[n]});
+        if(nb.length>0){
+          var avgD=nb.reduce(function(s,c){return s+c.demand_score},0)/nb.length;
+          var avgP=Math.round(nb.reduce(function(s,c){return s+c.passages},0)/nb.length);
+          imputed.push({hex:cell.hex,lat:cell.lat,lng:cell.lng,polygon:cell.polygon,passages:avgP,demand_score:avgD,corridor:cell.corridor,nearest_fuel:cell.nearest_fuel,imputed:true});
+        }
+      }catch(e){}
+    });
+    var sorted=allCells.slice().sort(function(a,b){return b.demand_score-a.demand_score});
+    return{gapped:kept,filled:kept.concat(imputed),stations:sorted.slice(0,24)};
+  }
+
+  /* ---- deck.gl initialization ---- */
+  function initMap(){
+    if(window.__sf||typeof deck==='undefined'||typeof h3==='undefined'){showFallback();return}
+    try{var test=h3.latLngToCell(0,0,4);if(typeof test!=='string'){showFallback();return}}catch(e){showFallback();return}
+
+    var rng=mulberry32(42);
+    var allCells=generateData(rng);
+    var datasets=splitData(allCells,rng);
+    var kringOn=false,is3D=false;
+    var TRANS=REDUCED?0:300;
+    var viewState={longitude:-97,latitude:38,zoom:3.5,pitch:0,bearing:0,minZoom:2,maxZoom:8};
+
+    function buildLayers(){
+      var data=kringOn?datasets.filled:datasets.gapped;
+      return[
+        new deck.PathLayer({
+          id:'outline',data:[{path:US_OUTLINE}],
+          getPath:function(d){return d.path},
+          getColor:[30,46,36,80],getWidth:2,widthMinPixels:1,widthMaxPixels:2
+        }),
+        new deck.PolygonLayer({
+          id:'hexes-'+(is3D?'3d':'2d'),data:data,
+          getPolygon:function(d){return d.polygon},
+          getFillColor:function(d){return heatColor(d.demand_score)},
+          getLineColor:is3D?[20,32,26,60]:[20,32,26,120],
+          getLineWidth:1,
+          lineWidthMinPixels:1,
+          getElevation:function(d){return is3D?d.demand_score*80000:0},
+          extruded:is3D,elevationScale:1,
+          pickable:true,autoHighlight:true,highlightColor:[0,200,83,80],
+          transitions:{getFillColor:{duration:TRANS}},
+          updateTriggers:{getFillColor:[kringOn]}
+        }),
+        new deck.ScatterplotLayer({
+          id:'glow',data:datasets.stations,
+          getPosition:function(d){return[d.lng,d.lat]},
+          getFillColor:[0,200,83,50],getRadius:18000,
+          radiusMinPixels:8,radiusMaxPixels:20,pickable:false
+        }),
+        new deck.ScatterplotLayer({
+          id:'stations',data:datasets.stations,
+          getPosition:function(d){return[d.lng,d.lat]},
+          getFillColor:[0,200,83],getLineColor:[10,15,10],
+          stroked:true,lineWidthMinPixels:2,
+          getRadius:8000,radiusMinPixels:5,radiusMaxPixels:10,pickable:false
+        })
+      ];
+    }
+
+    var deckgl=new deck.DeckGL({
+      container:'hex-map',
+      initialViewState:viewState,
+      controller:true,
+      onViewStateChange:function(e){viewState=e.viewState;return e.viewState},
+      layers:buildLayers(),
+      getTooltip:function(info){
+        if(!info.object||!info.layer||info.layer.id.indexOf('hexes')!==0) return null;
+        var d=info.object;
+        return{
+          html:'<div style="line-height:1.7"><b>'+d.corridor+'</b><br>Passages/day · <b>'+fmt(d.passages)+'</b><br>Demand score · <b>'+d.demand_score.toFixed(2)+'</b><br>Nearest fuel · <b>'+d.nearest_fuel+' mi</b>'+(d.imputed?' <br><span style="color:#5df38f">KRING imputed</span>':'')+'</div>',
+          style:{backgroundColor:'rgba(10,15,10,0.95)',border:'1px solid #00C853',color:'#fff',padding:'12px',fontFamily:"'JetBrains Mono',monospace",fontSize:'11px',borderRadius:'4px',maxWidth:'260px'}
+        };
+      }
+    });
+
+    document.getElementById('map-controls').style.display='flex';
+    document.getElementById('map-legend').style.display='block';
+
+    /* KRING toggle */
+    var kBtn=document.getElementById('kring-btn');
+    var kNote=document.getElementById('kring-note');
+    kBtn.addEventListener('click',function(){
+      kringOn=!kringOn;
+      kBtn.textContent='KRING fill: '+(kringOn?'ON':'OFF');
+      kBtn.classList.toggle('active',kringOn);
+      kNote.textContent=kringOn?'+18% coverage':'-18% gap';
+      deckgl.setProps({layers:buildLayers()});
+    });
+
+    /* 3D toggle */
+    var eBtn=document.getElementById('ext-btn');
+    eBtn.addEventListener('click',function(){
+      is3D=!is3D;
+      eBtn.textContent='3D extrusion: '+(is3D?'ON':'OFF');
+      eBtn.classList.toggle('active',is3D);
+      var newView=Object.assign({},viewState,{
+        pitch:is3D?45:0,
+        transitionDuration:REDUCED?0:1000,
+        transitionInterpolator:new deck.FlyToInterpolator()
+      });
+      deckgl.setProps({initialViewState:newView,layers:buildLayers()});
+    });
+  }
+
+  function showFallback(){
+    var fb=document.getElementById('hex-map-fallback');
+    if(fb) fb.style.display='flex';
+  }
+
+  /* ---- Counter animation ---- */
+  function initCounters(){
+    var observed=new Set();
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting||observed.has(entry.target)) return;
+        observed.add(entry.target);
+        entry.target.querySelectorAll('[data-count-to]').forEach(function(el){
+          var target=parseFloat(el.getAttribute('data-count-to'));
+          if(REDUCED){el.textContent=target;return}
+          var start=performance.now();
+          function tick(now){
+            var t=Math.min((now-start)/1400,1);
+            var ease=1-Math.pow(1-t,3);
+            el.textContent=Math.round(target*ease);
+            if(t<1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      });
+    },{threshold:0.4});
+    var m=document.getElementById('gl-metrics');
+    if(m) obs.observe(m);
+  }
+
+  /* ---- Pipeline accordion ---- */
+  function initPipeline(){
+    document.querySelectorAll('.gl-step-btn').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var step=btn.closest('.gl-step');
+        var wasOpen=step.classList.contains('open');
+        document.querySelectorAll('.gl-step.open').forEach(function(s){
+          s.classList.remove('open');
+          s.querySelector('.gl-step-btn').setAttribute('aria-expanded','false');
+        });
+        if(!wasOpen){
+          step.classList.add('open');
+          btn.setAttribute('aria-expanded','true');
+        }
+      });
+    });
+  }
+
+  /* ---- Init ---- */
+  initMap();
+  initCounters();
+  initPipeline();
+})();
+</script>
+</body>
+</html>
