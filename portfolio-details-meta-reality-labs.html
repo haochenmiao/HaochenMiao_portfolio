@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Meta Reality Labs - Haochen Miao</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e14;
+      --panel: #141a24;
+      --panel-lift: #1a2130;
+      --border: #1e2634;
+      --text: #fff;
+      --text-sec: #a8b4c4;
+      --text-muted: #8b9bb0;
+      --meta-blue: #0668E1;
+      --meta-blue-light: #1a8cff;
+      --teal: #00b7c9;
+      --alert: #ff6b7a;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    a { color: var(--meta-blue-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Close button */
+    .portfolio-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .portfolio-close:hover,
+    .portfolio-close:focus-visible {
+      background: var(--meta-blue);
+      color: #fff;
+      border-color: var(--meta-blue);
+      transform: scale(1.05);
+      outline: none;
+      text-decoration: none;
+    }
+    .portfolio-close svg { display: block; }
+
+    @media (max-width: 600px) {
+      .portfolio-close { top: 12px; right: 12px; width: 36px; height: 36px; }
+    }
+
+    /* Layout */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .rl-header {
+      padding: 60px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rl-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rl-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: conic-gradient(from 180deg, #0668E1, #1a8cff, #00b7c9, #0668E1);
+    }
+    .rl-header h1 {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+    .rl-subtitle {
+      color: var(--text-sec);
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .rl-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rl-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .rl-badge-blue {
+      background: var(--meta-blue);
+      color: #fff;
+    }
+    .rl-badge-teal {
+      background: transparent;
+      color: var(--teal);
+      border: 1px solid var(--teal);
+    }
+
+    /* Metric tiles */
+    .rl-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 40px 0;
+    }
+    @media (max-width: 999px) {
+      .rl-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .rl-metrics { grid-template-columns: 1fr; }
+    }
+    .rl-tile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px 20px;
+    }
+    .rl-tile-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .rl-tile-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .rl-tile-value.blue { color: var(--meta-blue-light); }
+    .rl-tile-value.teal { color: var(--teal); }
+    .rl-tile-value.alert { color: var(--alert); }
+    .rl-tile-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Delta bars */
+    .rl-deltas {
+      padding: 0 0 40px;
+    }
+    .rl-deltas h2 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .rl-delta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .rl-delta-lang {
+      width: 80px;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: var(--text-sec);
+      text-align: right;
+    }
+    .rl-delta-track {
+      flex: 1;
+      height: 28px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .rl-delta-before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: rgba(6, 104, 225, 0.25);
+      border-right: 2px solid rgba(6, 104, 225, 0.5);
+      transition: none;
+    }
+    .rl-delta-after {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: var(--meta-blue);
+      border-radius: 2px 0 0 2px;
+      transition: width 1s ease-out;
+    }
+    .rl-delta-after.animate { /* JS sets width */ }
+    .rl-delta-nums {
+      flex-shrink: 0;
+      width: 100px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+    .rl-delta-gain {
+      color: var(--teal);
+      font-weight: 500;
+    }
+
+    @media (max-width: 540px) {
+      .rl-delta-lang { width: 60px; font-size: 13px; }
+      .rl-delta-nums { width: 80px; font-size: 12px; }
+    }
+
+    /* Pipeline */
+    .rl-pipeline {
+      padding: 0 0 40px;
+      border-top: 1px solid var(--border);
+      padding-top: 40px;
+    }
+    .rl-pipeline h2 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .rl-step {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .rl-step.open {
+      border-color: var(--meta-blue);
+    }
+    .rl-step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .rl-step-header:hover { background: var(--panel-lift); }
+    .rl-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--meta-blue-light);
+      flex-shrink: 0;
+      width: 24px;
+    }
+    .rl-step-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .rl-step-arrow {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+    .rl-step.open .rl-step-arrow { transform: rotate(180deg); }
+    .rl-step-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .rl-step.open .rl-step-body {
+      max-height: 300px;
+    }
+    .rl-step-content {
+      padding: 0 18px 16px 54px;
+      font-size: 14px;
+      color: var(--text-sec);
+      line-height: 1.65;
+    }
+
+    /* Tools row */
+    .rl-tools {
+      padding: 0 0 40px;
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+    }
+    .rl-tools h2 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .rl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rl-chip {
+      display: inline-block;
+      padding: 6px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+
+    /* Scope */
+    .rl-scope {
+      padding: 32px 0 60px;
+      border-top: 1px solid var(--border);
+    }
+    .rl-scope p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 720px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Close button -->
+  <a class="portfolio-close" href="index.html#portfolio" aria-label="Close and return to portfolio" title="Back to portfolio">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+  </a>
+
+  <div id="portfolio-details" class="portfolio-details">
+    <div class="container">
+
+      <!-- Header -->
+      <header class="rl-header">
+        <div class="rl-header-meta">
+          <div class="rl-swatch"></div>
+          <span style="font-size:13px;color:var(--text-muted)">Meta Reality Labs</span>
+        </div>
+        <h1>AI assistant quality · smart glasses</h1>
+        <p class="rl-subtitle">Haochen Miao · Data Quality Analyst (Experis) · Dec 2025 – May 2026</p>
+        <div class="rl-badges">
+          <span class="rl-badge rl-badge-blue">Applied AI</span>
+          <span class="rl-badge rl-badge-teal">Shipped</span>
+        </div>
+      </header>
+
+      <!-- Metric tiles -->
+      <div class="rl-metrics" id="rl-metrics">
+        <div class="rl-tile">
+          <div class="rl-tile-label">EN accuracy</div>
+          <div class="rl-tile-value blue" data-target="94" data-suffix="%">0%</div>
+          <div class="rl-tile-sub">up from 86%</div>
+        </div>
+        <div class="rl-tile">
+          <div class="rl-tile-label">ES · DE · ZH accuracy</div>
+          <div class="rl-tile-value blue" data-target="92" data-suffix="%">0%</div>
+          <div class="rl-tile-sub">up from 83%</div>
+        </div>
+        <div class="rl-tile">
+          <div class="rl-tile-label">Policy violations</div>
+          <div class="rl-tile-value alert" data-target="-55" data-suffix="%" data-prefix="">0%</div>
+          <div class="rl-tile-sub">safety + PII</div>
+        </div>
+        <div class="rl-tile">
+          <div class="rl-tile-label">Voice MOS</div>
+          <div class="rl-tile-value teal" data-target="0.6" data-suffix="" data-prefix="+" data-decimal="1">0</div>
+          <div class="rl-tile-sub">5-point scale</div>
+        </div>
+      </div>
+
+      <!-- Per-language delta bars -->
+      <div class="rl-deltas" id="rl-deltas">
+        <h2>Per-language accuracy improvement</h2>
+        <div class="rl-delta-row" data-before="86" data-after="94">
+          <div class="rl-delta-lang">English</div>
+          <div class="rl-delta-track">
+            <div class="rl-delta-before" style="width:86%"></div>
+            <div class="rl-delta-after" style="width:86%"></div>
+          </div>
+          <div class="rl-delta-nums">86 → 94 <span class="rl-delta-gain">+8</span></div>
+        </div>
+        <div class="rl-delta-row" data-before="83" data-after="92">
+          <div class="rl-delta-lang">Spanish</div>
+          <div class="rl-delta-track">
+            <div class="rl-delta-before" style="width:83%"></div>
+            <div class="rl-delta-after" style="width:83%"></div>
+          </div>
+          <div class="rl-delta-nums">83 → 92 <span class="rl-delta-gain">+9</span></div>
+        </div>
+        <div class="rl-delta-row" data-before="83" data-after="92">
+          <div class="rl-delta-lang">German</div>
+          <div class="rl-delta-track">
+            <div class="rl-delta-before" style="width:83%"></div>
+            <div class="rl-delta-after" style="width:83%"></div>
+          </div>
+          <div class="rl-delta-nums">83 → 92 <span class="rl-delta-gain">+9</span></div>
+        </div>
+        <div class="rl-delta-row" data-before="83" data-after="92">
+          <div class="rl-delta-lang">Mandarin</div>
+          <div class="rl-delta-track">
+            <div class="rl-delta-before" style="width:83%"></div>
+            <div class="rl-delta-after" style="width:83%"></div>
+          </div>
+          <div class="rl-delta-nums">83 → 92 <span class="rl-delta-gain">+9</span></div>
+        </div>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="rl-pipeline">
+        <h2>Evaluation pipeline</h2>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">01</span>
+            <span class="rl-step-title">Standardize rubrics</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Partnered with linguistic engineers to build and maintain multilingual evaluation rubrics. Adapted criteria per-language for formality, idiom, and politeness norms across English, Spanish, German, and Mandarin.</div>
+          </div>
+        </div>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">02</span>
+            <span class="rl-step-title">High-volume grading</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Graded hundreds of AI assistant interactions per day per language. Each response classified as correct, partially correct, incorrect, or unsafe against the standardized rubrics.</div>
+          </div>
+        </div>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">03</span>
+            <span class="rl-step-title">Data-driven feedback loops</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Aggregated failure modes and surfaced patterns to model owners. Curated fine-tuning datasets from annotated examples. Ran A/B evaluations across locales to validate model version improvements.</div>
+          </div>
+        </div>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">04</span>
+            <span class="rl-step-title">Safety + PII handling</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Evaluated multimodal scenarios: faces, screens, and documents captured in camera view on Meta smart glasses. Flagged policy violations and escalated with detailed guardrail notes for the safety team.</div>
+          </div>
+        </div>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">05</span>
+            <span class="rl-step-title">Metrics in Python + SQL</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Tracked fully-correct rate, acceptable rate, violation rate, and voice MOS by locale. Built weekly summary dashboards and contributed a +0.6 improvement on the 5-point voice quality scale.</div>
+          </div>
+        </div>
+
+        <div class="rl-step">
+          <div class="rl-step-header">
+            <span class="rl-step-num mono">06</span>
+            <span class="rl-step-title">Agentic categorization</span>
+            <svg class="rl-step-arrow" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="rl-step-body">
+            <div class="rl-step-content">Worked with an AI agent that sorts annotations by modality (voice-only vs multimodal). Validated agent output quality and contributed labeled datasets for downstream classification training.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tools -->
+      <div class="rl-tools">
+        <h2>Tools</h2>
+        <div class="rl-chips">
+          <span class="rl-chip">Python</span>
+          <span class="rl-chip">SQL</span>
+          <span class="rl-chip">spaCy</span>
+          <span class="rl-chip">Multimodal eval</span>
+          <span class="rl-chip">A/B testing</span>
+          <span class="rl-chip">PII protocols</span>
+          <span class="rl-chip">Internal Meta tools</span>
+        </div>
+      </div>
+
+      <!-- Scope -->
+      <div class="rl-scope">
+        <p>Supported evaluation of tens of thousands of interactions across 4 languages, feeding into launch-readiness reviews for new model versions and features. Delivered reusable evaluation frameworks and labeled datasets now serving as benchmarks for future Reality Labs iterations.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Count-up animation for metric tiles
+      var observed = new Set();
+      var metricsObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || observed.has(entry.target)) return;
+          observed.add(entry.target);
+          var tiles = entry.target.querySelectorAll('.rl-tile-value');
+          tiles.forEach(function (el) {
+            var target = parseFloat(el.getAttribute('data-target'));
+            var suffix = el.getAttribute('data-suffix') || '';
+            var prefix = el.getAttribute('data-prefix') || '';
+            var dec = parseInt(el.getAttribute('data-decimal') || '0', 10);
+            var duration = 1400;
+            var start = performance.now();
+            function tick(now) {
+              var t = Math.min((now - start) / duration, 1);
+              var ease = 1 - Math.pow(1 - t, 3);
+              var val = target * ease;
+              el.textContent = prefix + (dec > 0 ? val.toFixed(dec) : Math.round(val)) + suffix;
+              if (t < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          });
+        });
+      }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
+      var metricsEl = document.getElementById('rl-metrics');
+      if (metricsEl) metricsObs.observe(metricsEl);
+
+      // Delta bar animation
+      var deltasObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || observed.has(entry.target)) return;
+          observed.add(entry.target);
+          var rows = entry.target.querySelectorAll('.rl-delta-row');
+          rows.forEach(function (row, i) {
+            var after = row.getAttribute('data-after');
+            var bar = row.querySelector('.rl-delta-after');
+            setTimeout(function () {
+              bar.style.width = after + '%';
+            }, i * 120);
+          });
+        });
+      }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
+      var deltasEl = document.getElementById('rl-deltas');
+      if (deltasEl) deltasObs.observe(deltasEl);
+
+      // Pipeline accordion
+      document.querySelectorAll('.rl-step-header').forEach(function (header) {
+        header.addEventListener('click', function () {
+          var step = header.parentElement;
+          var wasOpen = step.classList.contains('open');
+          document.querySelectorAll('.rl-step.open').forEach(function (s) {
+            s.classList.remove('open');
+          });
+          if (!wasOpen) step.classList.add('open');
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
